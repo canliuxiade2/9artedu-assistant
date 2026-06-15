@@ -17,13 +17,13 @@ db_assistant:
   database: ai_assistant
 
 embedding:
-  host: localhost
+  host: 8.159.132.53
   port: 8081
   model: BAAI/bge-large-zh-v1.5
 
 
 milvus:
-  host: localhost
+  host: 8.159.132.53
   port: 19530
   user: root
   password: Milvus
