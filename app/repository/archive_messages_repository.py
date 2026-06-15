@@ -22,24 +22,24 @@ class ArchiveMessagesRepository:
             ArchiveMessages 对象列表
         """
         base_query = """
-            SELECT DATE(created_at) AS created_at, from_user
+            SELECT DATE(FROM_UNIXTIME(msgtime / 1000)) AS created_at, from_user
             FROM archive_messages 
         """
         conditions = []
         params = {}
 
         if start_date:
-            conditions.append(" and DATE(created_at) >= :start_date")
+            conditions.append(" and DATE(FROM_UNIXTIME(msgtime / 1000)) >= :start_date")
             params["start_date"] = start_date
 
         if end_date:
-            conditions.append("DATE(created_at) <= :end_date")
+            conditions.append("DATE(FROM_UNIXTIME(msgtime / 1000)) <= :end_date")
             params["end_date"] = end_date
         base_query += " WHERE 1=1 and roomid='' and msgtype='text' "
         #base_query += " WHERE (from_user='wmI1AkDQAA3h0jxrRpeaHZhMKeHExA4w' )or( from_user='LiHeYi'  and to_user='[\"wmI1AkDQAA3h0jxrRpeaHZhMKeHExA4w\"]') and roomid='' and msgtype='text' "
         if conditions:
             base_query += "  AND ".join(conditions)+"  "
-        base_query += " GROUP BY DATE(created_at), from_user ORDER BY created_at DESC, from_user;"
+        base_query += " GROUP BY DATE(FROM_UNIXTIME(msgtime / 1000)), from_user ORDER BY created_at DESC, from_user;"
 
         query = text(base_query)
         result = await self.session.execute(query, params)
@@ -55,7 +55,7 @@ class ArchiveMessagesRepository:
         if to_user:
             sql = """
                 SELECT * FROM archive_messages 
-                WHERE DATE(created_at) = :day 
+                WHERE DATE(FROM_UNIXTIME(msgtime / 1000)) = :day 
                   AND from_user = :from_user 
                   AND to_user = :to_user and msgtype='text'
                 ORDER BY created_at DESC
@@ -64,7 +64,7 @@ class ArchiveMessagesRepository:
         else :
             sql = """
                 SELECT from_user,to_user FROM archive_messages 
-                WHERE DATE(created_at) = :day 
+                WHERE DATE(FROM_UNIXTIME(msgtime / 1000)) = :day 
                   AND from_user = :from_user and msgtype='text'
                 group by to_user
             """

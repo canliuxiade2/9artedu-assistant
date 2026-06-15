@@ -71,20 +71,24 @@ class SummaryService:
                 coro_list = list1 + list2
                 coro_list.sort(key=lambda x: x.created_at, reverse=False)
                 logger.info(f"查询{date_user_a}和{date_user_b}对话共：{len(coro_list)}")
-                # 保留语义骨架，去除闲聊填充
-                filter_gossip_message_res = await self.filter_gossip_message(coro_list)
-                filter_gossip_message_text = str(filter_gossip_message_res.content) if hasattr(
-                    filter_gossip_message_res, 'content') else str(filter_gossip_message_res)
-                logger.info(f"查询{date_user_a}和{date_user_b}对话进行保留语义骨架，去除闲聊填充")
-                # 摘要
-                summary_res = await self.date_message_summary(coro_list)
-                summary_text = str(summary_res.content) if hasattr(summary_res, 'content') else str(summary_res)
-                logger.info(f"查询{date_user_a}和{date_user_b}对话进行摘要")
+                filter_gossip_message_text:str= ""
+                summary_text:str = ""
+                try:
+                    # 保留语义骨架，去除闲聊填充
+                    filter_gossip_message_res = await self.filter_gossip_message(coro_list)
+                    filter_gossip_message_text = str(filter_gossip_message_res.content) if hasattr(
+                        filter_gossip_message_res, 'content') else str(filter_gossip_message_res)
+                    logger.info(f"查询{date_user_a}和{date_user_b}对话进行保留语义骨架，去除闲聊填充")
+                    # 摘要
+                    summary_res = await self.date_message_summary(coro_list)
+                    summary_text = str(summary_res.content) if hasattr(summary_res, 'content') else str(summary_res)
+                    logger.info(f"查询{date_user_a}和{date_user_b}对话进行摘要")
+
+                except Exception as e:
+                    logger.error(f"操作LLM失败: {e}")
                 # 摘要向量
                 batch_embeddings = await self.embedding_client.aembed_documents(
                     [summary_text, filter_gossip_message_text])
-
-                #
                 try:
                     self.summary_repository.insert(
                         msg_time=[day_date],
@@ -99,7 +103,7 @@ class SummaryService:
                     )
                     logger.info(f"查询{date_user_a}和{date_user_b}对话成功入库")
                 except Exception as e:
-                    logger.error(f"插入Milvus失败: {e}")
+                    logger.error(f"操作milvus失败: {e}")
             logger.info(f"运行结束：{(time.time()-stime)}")
 
     async def filter_gossip_message(self, coro_list: List[ArchiveMessages]) -> str:
