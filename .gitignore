@@ -1,0 +1,3 @@
+# 忽略Maven编译目录
+.trae
+.venv
