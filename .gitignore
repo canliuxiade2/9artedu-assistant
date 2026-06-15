@@ -1,3 +1,5 @@
 # 忽略Maven编译目录
 .trae
 .venv
+docker/embedding/
+docker/volumes/
