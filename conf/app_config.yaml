@@ -1,0 +1,35 @@
+logging:
+  file:
+    enable: true
+    level: INFO
+    path: logs
+    rotation: "10 MB"
+    retention: "7 days"
+  console:
+    enable: true
+    level: INFO
+
+db_assistant:
+  host: sh-cdb-6fzlwnms.sql.tencentcdb.com
+  port: 63912
+  user: assistant_prod
+  password: U%$4Tu_C3+4
+  database: ai_assistant
+
+embedding:
+  host: localhost
+  port: 8081
+  model: BAAI/bge-large-zh-v1.5
+
+
+milvus:
+  host: localhost
+  port: 19530
+  user: root
+  password: Milvus
+  embedding_size: 1024
+
+llm:
+  model_name: deepseek-v4-flash
+  api_key: sk-8edc9f25d59643b3b08efea5d81c55a9
+  base_url: https://api.deepseek.com
