@@ -3,6 +3,8 @@ import time
 
 import aiohttp
 import requests
+from aiohttp import ClientSession
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
 
 from app.conf.app_config import EmbeddingConfig, app_config
 
@@ -44,7 +46,14 @@ class EmbeddingClientManager:
         embeddings = await self.aembed_documents([text])
         return embeddings[0] if embeddings else []
 
-
+    # # 异步进入上下文 = 执行 init
+    # async def __aenter__(self):
+    #     await self.init()
+    #     return self
+    #
+    # # 异步退出上下文 = 执行 close
+    # async def __aexit__(self, exc_type, exc, tb):
+    #     await self.close()
 embedding_client = EmbeddingClientManager(app_config.embedding)
 
 if __name__ == "__main__":

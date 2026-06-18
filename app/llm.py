@@ -11,7 +11,17 @@ http_client = Client(
 llm = init_chat_model(model=app_config.llm.model_name,
                       api_key=app_config.llm.api_key,
                       base_url=app_config.llm.base_url,
-                      temperature=1,
+                      temperature=0.8,
+                      extra_body={"thinking": {"type": "disabled"}},
+                      max_retries=3,
+                      request_timeout=120,
+                      http_client=http_client)
+
+
+llm_low = init_chat_model(model=app_config.llm.model_name,
+                      api_key=app_config.llm.api_key,
+                      base_url=app_config.llm.base_url,
+                      temperature=0.1,
                       extra_body={"thinking": {"type": "disabled"}},
                       max_retries=3,
                       request_timeout=120,

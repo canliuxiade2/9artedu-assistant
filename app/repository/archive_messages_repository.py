@@ -10,7 +10,7 @@ class ArchiveMessagesRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_message_statistics_by_date(self, start_date: str = None, end_date: str = None) -> List[ArchiveMessages]:
+    async def get_message_statistics_by_date(self, start_date: int = None, end_date: int = None) -> List[ArchiveMessages]:
         """
         根据日期范围获取消息记录
 
@@ -29,14 +29,14 @@ class ArchiveMessagesRepository:
         params = {}
 
         if start_date:
-            conditions.append(" and DATE(FROM_UNIXTIME(msgtime / 1000)) >= :start_date")
+            conditions.append(" and msgtime >= :start_date")
             params["start_date"] = start_date
 
         if end_date:
-            conditions.append("DATE(FROM_UNIXTIME(msgtime / 1000)) <= :end_date")
+            conditions.append(" msgtime <= :end_date")
             params["end_date"] = end_date
-        base_query += " WHERE 1=1 and roomid='' and msgtype='text' "
-        #base_query += " WHERE (from_user='wmI1AkDQAA3h0jxrRpeaHZhMKeHExA4w' )or( from_user='LiHeYi'  and to_user='[\"wmI1AkDQAA3h0jxrRpeaHZhMKeHExA4w\"]') and roomid='' and msgtype='text' "
+        #base_query += " WHERE 1=1 and roomid='' and msgtype='text' "
+        base_query += " WHERE (from_user='BuShouShiJinBuGaiMing') and roomid='' and msgtype='text' "
         if conditions:
             base_query += "  AND ".join(conditions)+"  "
         base_query += " GROUP BY DATE(FROM_UNIXTIME(msgtime / 1000)), from_user ORDER BY created_at DESC, from_user;"

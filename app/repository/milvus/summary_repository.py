@@ -154,3 +154,26 @@ class SummaryRepository:
     def close(self):
         """关闭连接"""
         milvus_client.close()
+
+    def query_by_date(self, date_str: str) -> List[Dict[str, Any]]:
+        """
+        根据日期查询消息摘要
+        Args:
+            date_str: 日期字符串，格式 YYYY-M-D（如 2026-1-1）
+        Returns:
+            查询结果列表，每条记录包含 msg_time, msg_type, from_user, to_user, room_id, summary, created_at
+        """
+        self._ensure_connection()
+
+        if not milvus_client.has_collection(self.collection_name):
+            return []
+
+        expr = f'msg_time == "{date_str}"'
+
+        result = milvus_client.client.query(
+            collection_name=self.collection_name,
+            filter=expr,
+            output_fields=["msg_time", "msg_type", "from_user", "to_user", "message_context", "summary", "created_at"]
+        )
+
+        return result
