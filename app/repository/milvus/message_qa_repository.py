@@ -99,3 +99,49 @@ class QARepository:
         except Exception as e:
             logger.error(f"QA数据入库失败: {str(e)}", exc_info=True)
             return []
+
+    async def search_qa(self, query_text: List[float], top_k: int = 5) -> List[Dict[str, Any]]:
+        """
+        根据查询文本搜索QA数据
+
+        Args:
+            query_text: 查询文本
+            top_k: 返回结果数量
+
+        Returns:
+            搜索结果列表，格式 [{"question": "...", "answer": "...", "score": 0.0}, ...]
+        """
+        res = milvus_client.client.search(
+            collection_name=self.collection_name,
+            anns_field="question_dense_vector",
+            data=[query_text],
+            limit=top_k,
+            search_params={"metric_type": "COSINE"},
+            output_fields=["question", "answer", "created_at"]
+        )
+
+        score_threshold = 0.6
+        filter_results = []
+
+        # res 是二维结构：[ [单条结果列表] ]
+        for hits in res:
+            for hit in hits:
+                if hit.get("distance",0) >= score_threshold:
+                    # 按需组装数据
+                    item = {
+                        "question": hit.entity.get("question"),
+                        "answer": hit.entity.get("answer"),
+                        "created_at": hit.entity.get("created_at"),
+                        "score": hit.get("distance",0)
+                    }
+                    filter_results.append(item)
+
+        # filter_results 就是最终过滤后的结果
+        print("filter_results:", filter_results)
+        return filter_results
+        # 判空再取值
+        # if filter_results:
+        #     return filter_results[0]
+        # else:
+        #     # 无匹配结果，返回空字典 / None，根据业务选其一
+        #     return {}

@@ -4,19 +4,16 @@ from typing import Optional
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 
-from app.client.embedding_client_manager import EmbeddingClientManager, embedding_client
-from app.client.milvus_client_manager import milvus_client
-from app.client.mysql_client_manager import db_assistant_mysql_client_manager
-from app.repository.archive_messages_repository import ArchiveMessagesRepository
-from app.repository.milvus.summary_repository import SummaryRepository
-from app.summary.service import SummaryService, build
+from app.chat_qa_query.api.router.query_router import query_qa_router
+from app.core.liftspan import lifespan
+from app.summary.service import build
 from app.core.log import logger
 
-app = FastAPI(title="消息摘要服务", version="1.0")
+app = FastAPI(lifespan=lifespan)
 scheduler = AsyncIOScheduler(timezone='Asia/Shanghai')
+app.include_router(query_qa_router)
 
 async def generate_daily_summary(date: Optional[str] = None):
-    logger.info("16:30分定时任务测试")
     if not date:
         yesterday = datetime.now() - timedelta(days=1)
         #date = yesterday.strftime("%Y-%-m-%-d")  # 格式: 2026-6-15
